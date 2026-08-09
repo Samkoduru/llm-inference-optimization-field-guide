@@ -99,8 +99,9 @@ Here's what the four categories measured on my workload:
 If you read nothing else, read this and the chart above it.
 
 ![Decision guide](figures/08_decision_guide.png)
- Techniques ordered roughly by effort-to-value.
-"Measured" is my agentic text-to-SQL workload — treat it as one data point, not a law.
+
+Techniques below are ordered roughly by effort-to-value. "Measured" is my agentic
+text-to-SQL workload — treat it as one data point, not a law.
 
 | Technique | Reach for it when | Don't bother when | Measured | Effort |
 |---|---|---|---|---|
@@ -144,6 +145,8 @@ For an agent replaying a 2,600-token system prompt on every turn, this is enormo
 
 **3.7x faster TTFT.** In my run 93% of prefill tokens were served from cache — the agent
 was re-deriving the same schema representation over and over, and simply stopped.
+
+![Prefix caching](figures/05_prefix_cache.png)
 
 *When it works:* multi-turn conversations, agents, RAG with a fixed corpus, anything with
 templated prompts or a big system prompt.
@@ -443,6 +446,8 @@ query against a real database. No LLM judge, no perplexity proxy.
 **$2.09 → $0.36 per thousand correct answers. 5.7x cheaper.** TTFT went 281 ms → 83 ms and
 per-token latency 39.8 ms → 11.1 ms.
 
+![Rank flip](figures/03_rank_flip.png)
+
 The metric earns its keep in the disagreements. INT4 + EAGLE-3 produces a respectable 304
 output tokens/sec — mid-table on throughput — while posting the **worst accuracy in the
 matrix** at 52.5%. On tokens/sec it looks fine. On cost per correct answer it drops to
@@ -485,6 +490,24 @@ with a speculator, specifically check your acceptance length.
 **Step 7 — measure quality alongside speed, on a task metric.** If you have a verifiable
 task, use it. If you don't, build one before you start tuning — otherwise you have no way
 to notice the day an optimization quietly costs you six points of accuracy.
+
+---
+
+## How this was measured
+
+The vLLM server, the agent loop, the SQLite databases and the verifier all run inside a
+single container. That matters: if the benchmark client sat on a laptop, home-to-datacentre
+round trips would be baked into every time-to-first-token number and the latency results
+would be measuring the internet.
+
+![Architecture](figures/07_architecture.png)
+
+Every configuration ran the *same* 80 tasks, drawn once with a fixed seed and stratified
+across four difficulty bands. Latency and token counts are captured per turn on the client;
+prefix-cache hit rates and speculative acceptance come from the engine's own Prometheus
+counters, since those are invisible from outside. Configs ran strictly one at a time — two
+GPU containers sharing a host would make every latency number depend on what else was
+running.
 
 ---
 
