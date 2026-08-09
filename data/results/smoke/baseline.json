@@ -1,0 +1,259 @@
+{
+  "config": "baseline",
+  "label": "Baseline (BF16, all off)",
+  "family": "baseline",
+  "model": "Qwen/Qwen3-8B",
+  "gpu": "L40S",
+  "concurrency": 8,
+  "predicts": [],
+  "note": "Everything off: no prefix caching, no chunked prefill, eager mode.",
+  "n_tasks": 4,
+  "max_turns": 6,
+  "boot_s": 75.1,
+  "wall_s": 14.89,
+  "server_args": [
+    "Qwen/Qwen3-8B",
+    "--max-model-len",
+    "16384",
+    "--gpu-memory-utilization",
+    "0.88",
+    "--no-enable-log-requests",
+    "--served-model-name",
+    "target",
+    "--no-enable-prefix-caching",
+    "--no-enable-chunked-prefill",
+    "--enforce-eager"
+  ],
+  "metrics_before": {
+    "vllm:prefix_cache_queries_total": 0.0,
+    "vllm:prefix_cache_queries_created": 1786171565.0208895,
+    "vllm:prefix_cache_hits_total": 0.0,
+    "vllm:prefix_cache_hits_created": 1786171565.0209045,
+    "vllm:num_preemptions_total": 0.0,
+    "vllm:num_preemptions_created": 1786171565.020975
+  },
+  "metrics_after": {
+    "vllm:prefix_cache_queries_total": 0.0,
+    "vllm:prefix_cache_queries_created": 1786171565.0208895,
+    "vllm:prefix_cache_hits_total": 0.0,
+    "vllm:prefix_cache_hits_created": 1786171565.0209045,
+    "vllm:num_preemptions_total": 0.0,
+    "vllm:num_preemptions_created": 1786171565.020975
+  },
+  "gpu_snapshot": {
+    "device": "NVIDIA L40S",
+    "peak_alloc_gb": 0.0,
+    "total_gb": 47.67
+  },
+  "vllm_version": "0.26.0",
+  "results": [
+    {
+      "task_id": "dev-0060",
+      "db_id": "pets_1",
+      "hardness": "extra",
+      "question": "What are the students' first names who have both cats and dogs as pets?",
+      "gold_sql": "SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' INTERSECT SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog'",
+      "pred_sql": "SELECT Fname FROM Student WHERE StuID IN (SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE PetType = 'cat') INTERSECT SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE PetType = 'dog'));",
+      "correct": true,
+      "verdict_reason": "match",
+      "n_turns": 5,
+      "tool_errors": 0,
+      "wall_s": 14.886167065999999,
+      "turns": [
+        {
+          "turn": 0,
+          "ttft_s": 0.8193436979999973,
+          "total_s": 5.073572745999996,
+          "prompt_tokens": 2539,
+          "completion_tokens": 147,
+          "cached_tokens": 0,
+          "tpot_ms": 29.138555123287667,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 1,
+          "ttft_s": 0.25200036500000067,
+          "total_s": 1.5610516819999987,
+          "prompt_tokens": 2703,
+          "completion_tokens": 47,
+          "cached_tokens": 0,
+          "tpot_ms": 28.45763732608691,
+          "action": "describe_table",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 2,
+          "ttft_s": 0.264149187000001,
+          "total_s": 3.4189666329999966,
+          "prompt_tokens": 2896,
+          "completion_tokens": 134,
+          "cached_tokens": 0,
+          "tpot_ms": 23.720431924811997,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 3,
+          "ttft_s": 0.250141040999992,
+          "total_s": 1.814123331999994,
+          "prompt_tokens": 3047,
+          "completion_tokens": 70,
+          "cached_tokens": 0,
+          "tpot_ms": 22.666410014492783,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 4,
+          "ttft_s": 0.26457501200000877,
+          "total_s": 3.012192773999999,
+          "prompt_tokens": 3223,
+          "completion_tokens": 122,
+          "cached_tokens": 0,
+          "tpot_ms": 22.707584809917275,
+          "action": "submit_answer",
+          "finish_reason": "stop"
+        }
+      ],
+      "error": null,
+      "prompt_tokens": 14408,
+      "completion_tokens": 520,
+      "cached_tokens": 0
+    },
+    {
+      "task_id": "dev-0415",
+      "db_id": "museum_visit",
+      "hardness": "easy",
+      "question": "Find the id and name of the museum that has the most staff members?",
+      "gold_sql": "SELECT museum_id ,  name FROM museum ORDER BY num_of_staff DESC LIMIT 1",
+      "pred_sql": "SELECT Museum_ID, Name FROM museum ORDER BY Num_of_Staff DESC LIMIT 1",
+      "correct": true,
+      "verdict_reason": "match",
+      "n_turns": 2,
+      "tool_errors": 0,
+      "wall_s": 4.410591451000002,
+      "turns": [
+        {
+          "turn": 0,
+          "ttft_s": 0.21200295100000233,
+          "total_s": 2.757958498000008,
+          "prompt_tokens": 2514,
+          "completion_tokens": 72,
+          "cached_tokens": 0,
+          "tpot_ms": 35.858528830985996,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 1,
+          "ttft_s": 0.25145111300000167,
+          "total_s": 1.6508383979999905,
+          "prompt_tokens": 2610,
+          "completion_tokens": 49,
+          "cached_tokens": 0,
+          "tpot_ms": 29.1539017708331,
+          "action": "submit_answer",
+          "finish_reason": "stop"
+        }
+      ],
+      "error": null,
+      "prompt_tokens": 5124,
+      "completion_tokens": 121,
+      "cached_tokens": 0
+    },
+    {
+      "task_id": "dev-0420",
+      "db_id": "museum_visit",
+      "hardness": "hard",
+      "question": "What are the id, name and membership level of visitors who have spent the largest amount of money in total in all museum tickets?",
+      "gold_sql": "SELECT t2.visitor_id ,  t1.name ,  t1.Level_of_membership FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id GROUP BY t2.visitor_id ORDER BY sum(t2.Total_spent) DESC LIMIT 1",
+      "pred_sql": "SELECT visitor.ID, visitor.Name, visitor.Level_of_membership FROM visitor JOIN (SELECT visitor_ID, SUM(Total_spent) AS Total_Spent FROM visit GROUP BY visitor_ID ORDER BY Total_Spent DESC LIMIT 1) AS top_visitor ON visitor.ID = top_visitor.visitor_ID;",
+      "correct": true,
+      "verdict_reason": "match",
+      "n_turns": 3,
+      "tool_errors": 0,
+      "wall_s": 8.716948294999995,
+      "turns": [
+        {
+          "turn": 0,
+          "ttft_s": 0.6152720860000045,
+          "total_s": 3.0107204199999984,
+          "prompt_tokens": 2525,
+          "completion_tokens": 74,
+          "cached_tokens": 0,
+          "tpot_ms": 32.81436073972594,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 1,
+          "ttft_s": 0.2529050379999944,
+          "total_s": 2.8504138759999904,
+          "prompt_tokens": 2628,
+          "completion_tokens": 98,
+          "cached_tokens": 0,
+          "tpot_ms": 26.778441628865938,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 2,
+          "ttft_s": 0.2544034539999984,
+          "total_s": 2.8523503540000092,
+          "prompt_tokens": 2755,
+          "completion_tokens": 99,
+          "cached_tokens": 0,
+          "tpot_ms": 26.50966224489807,
+          "action": "submit_answer",
+          "finish_reason": "stop"
+        }
+      ],
+      "error": null,
+      "prompt_tokens": 7908,
+      "completion_tokens": 271,
+      "cached_tokens": 0
+    },
+    {
+      "task_id": "dev-0848",
+      "db_id": "orchestra",
+      "hardness": "medium",
+      "question": "Please show the different record companies and the corresponding number of orchestras.",
+      "gold_sql": "SELECT Record_Company ,  COUNT(*) FROM orchestra GROUP BY Record_Company",
+      "pred_sql": "SELECT Record_Company, COUNT(*) FROM orchestra GROUP BY Record_Company",
+      "correct": true,
+      "verdict_reason": "match",
+      "n_turns": 2,
+      "tool_errors": 0,
+      "wall_s": 3.7533872110000033,
+      "turns": [
+        {
+          "turn": 0,
+          "ttft_s": 0.6137930329999932,
+          "total_s": 1.8176929279999996,
+          "prompt_tokens": 2750,
+          "completion_tokens": 42,
+          "cached_tokens": 0,
+          "tpot_ms": 29.36341207317089,
+          "action": "execute_sql",
+          "finish_reason": "stop"
+        },
+        {
+          "turn": 1,
+          "ttft_s": 0.26761413900000264,
+          "total_s": 1.9337927920000055,
+          "prompt_tokens": 2896,
+          "completion_tokens": 52,
+          "cached_tokens": 0,
+          "tpot_ms": 32.67016966666672,
+          "action": "submit_answer",
+          "finish_reason": "stop"
+        }
+      ],
+      "error": null,
+      "prompt_tokens": 5646,
+      "completion_tokens": 94,
+      "cached_tokens": 0
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+RuntimeError: vLLM exited with code 1.
+--- error lines (41) ---
+(EngineCore pid=49) ERROR 08-08 14:01:33 [core.py:1330] FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_0.cuda.o
+(EngineCore pid=49) ERROR 08-08 14:01:33 [core.py:1330] FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_ragged_kernel_mask_3.cuda.o
+(EngineCore pid=49) ERROR 08-08 14:01:33 [core.py:1330] FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_2.cuda.o
+(EngineCore pid=49) ERROR 08-08 14:01:33 [core.py:1330] FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_1.cuda.o
+(EngineCore pid=49) Traceback (most recent call last):
+(EngineCore pid=49)     raise CalledProcessError(retcode, process.args,
+(EngineCore pid=49) subprocess.CalledProcessError: Command '['ninja', '-v', '-C', '/root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False', '-f', '/root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/build.ninja']' returned non-zero exit status 1.
+(EngineCore pid=49)     raise RuntimeError(msg) from e
+(EngineCore pid=49) RuntimeError: Ninja build failed. Ninja output:
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill.cuda.o
+(EngineCore pid=49)                  from /usr/local/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/assert.h:25,
+(EngineCore pid=49) /usr/local/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/cuda_toolkit.h:41:8: error: #error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+(EngineCore pid=49)    41 | #      error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_jit_binding.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_ragged_kernel_mask_0.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_ragged_kernel_mask_1.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_ragged_kernel_mask_2.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_3.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_0.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_ragged_kernel_mask_3.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_2.cuda.o
+(EngineCore pid=49) FAILED: [code=1] /root/.cache/flashinfer/0.6.14/89/cached_ops/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False/batch_prefill_with_kv_cache_dtype_q_bf16_dtype_kv_e4m3_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False_f16qk_False_batch_prefill_paged_kernel_mask_1.cuda.o
+(APIServer pid=4) Traceback (most recent call last):
+(APIServer pid=4)     raise RuntimeError(
+(APIServer pid=4) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+--- last 2500 chars ---
+
+(APIServer pid=4)     return await anext(self.gen)
+(APIServer pid=4)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py", line 175, in build_async_engine_client_from_engine_args
+(APIServer pid=4)     async_llm = AsyncLLM.from_vllm_config(
+(APIServer pid=4)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 217, in from_vllm_config
+(APIServer pid=4)     return cls(
+(APIServer pid=4)            ^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 146, in __init__
+(APIServer pid=4)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=4)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=4)     return func(*args, **kwargs)
+(APIServer pid=4)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 132, in make_async_mp_client
+(APIServer pid=4)     return AsyncMPClient(*client_args)
+(APIServer pid=4)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=4)     return func(*args, **kwargs)
+(APIServer pid=4)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 963, in __init__
+(APIServer pid=4)     super().__init__(
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 573, in __init__
+(APIServer pid=4)     with launch_core_engines(
+(APIServer pid=4)          ^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=4)   File "/usr/local/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=4)     next(self.gen)
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1213, in launch_core_engines
+(APIServer pid=4)     wait_for_engine_startup(
+(APIServer pid=4)   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1272, in wait_for_engine_startup
+(APIServer pid=4)     raise RuntimeError(
+(APIServer pid=4) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
