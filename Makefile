@@ -29,3 +29,8 @@ charts:
 
 clean:
 	rm -rf blog/figures/*.png data/metrics/summary.csv
+
+explain:  ## regenerate the explainer diagrams
+	$(PY) src/viz/explain.py data/results/$(TAG)
+
+figures: charts explain  ## regenerate every figure

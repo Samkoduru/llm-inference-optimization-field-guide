@@ -33,6 +33,15 @@ rather than by asking another model.
 
 ---
 
+## The mental model
+
+Generation has two phases with completely different bottlenecks. Which one dominates your
+workload decides which half of the field is even relevant to you.
+
+![Prefill vs decode](blog/figures/09_prefill_vs_decode.png)
+
+---
+
 ## Which technique do you need?
 
 ![Decision guide](blog/figures/08_decision_guide.png)
@@ -129,7 +138,8 @@ Agentic text-to-SQL on Spider. Chosen because it is simultaneously:
 | `src/bench/configs.py` | The experiment matrix (31 configs defined, 27 measured) |
 | `src/bench/analyze.py` | Derived metrics: speedup, composition efficiency, $/correct |
 | `src/modal/app.py` | Modal app — vLLM server + agent + verifier in one container |
-| `src/viz/make_charts.py` | Generates every figure from captured run data |
+| `src/viz/make_charts.py` | Results figures, generated from captured run data |
+| `src/viz/explain.py` | Explainer diagrams (schematics, measured values injected) |
 | `data/results/` | Raw per-config result JSON (committed — it backs every figure) |
 | `reports/METHODOLOGY.md` | Full methodology and limitations |
 

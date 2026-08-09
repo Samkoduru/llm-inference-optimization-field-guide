@@ -31,44 +31,20 @@ of the study: **$3.67**. The experiments are here as receipts, not as the point.
 
 ## 1. Why your LLM is slow
 
-Text generation happens in two phases, and they are so different that they behave like
-two separate programs sharing a GPU.
+Text generation happens in two phases so different they behave like two separate programs
+sharing a GPU. Everything else in this post follows from that.
 
-**Prefill** reads your prompt. Every token is processed at once, in parallel, in one big
-matrix multiply. The GPU's arithmetic units are saturated. This phase is
-**compute-bound** — it's limited by how many FLOPs your chip can do. It also scales
-badly: attention is O(n²) in prompt length.
+![Prefill vs decode](figures/09_prefill_vs_decode.png)
 
-**Decode** writes the answer, one token at a time. Each new token requires reading the
-*entire* model weights plus the whole KV cache out of GPU memory, doing a comparatively
-tiny amount of math, and writing one token back. The arithmetic units sit mostly idle
-waiting on memory. This phase is **memory-bandwidth-bound**.
+The consequence is the useful part: **a technique that helps prefill does nothing for
+decode, and vice versa.** So before reading further, measure one number on your own
+workload — prompt tokens divided by output tokens. Mine was 27.5 : 1, which is what an
+agent looks like: a big system prompt, a schema, and the accumulated conversation, re-sent
+every turn to produce two lines of SQL.
 
-That distinction is the single most useful thing to know in this field, because it
-immediately tells you that **a technique that helps prefill will do nothing for decode,
-and vice versa.** Quantization makes matrix multiplies cheaper — that's a prefill and
-weight-loading win. Speculative decoding lets you emit several tokens per memory sweep —
-that's a decode win. They are not substitutes.
-
-### The ratio that decides everything
-
-Here's the number that reframed the whole project for me. In my baseline run, the agent
-processed:
-
-> **744,594 prompt tokens → 27,044 output tokens.**
-> **27.5 tokens in for every 1 token out.**
-
-That is not a chat workload. That's an agent: a 2,158-token system prompt, plus a database
-schema, plus the accumulated conversation, re-sent on *every* turn of a multi-step loop,
-to produce a couple of lines of SQL.
-
-If your ratio looks like mine, you are running a prefill-dominated workload, and
-techniques that optimize decode are fighting for scraps. If you're doing long-form
-generation — writing essays, generating code files — your ratio might be 1:10 the other
-way, and the entire priority order inverts.
-
-**Measure your own ratio before you read any further into any of these techniques.** It is
-one line of logging and it determines which half of this post applies to you.
+If your ratio looks like mine you are prefill-bound, and decode optimizations are fighting
+for scraps. If you generate essays or code files it inverts, and so does the priority order
+of everything below.
 
 ---
 
@@ -184,28 +160,22 @@ not earning their tokens. That's worth checking on yours.
 
 ### Category 2: Make each computation cheaper
 
-**Quantization** stores numbers in fewer bits. Smaller weights mean less memory traffic
-per decode step and cheaper matrix multiplies. The naming convention is the thing to
-learn, because it tells you exactly what's being quantized:
+**Quantization** stores numbers in fewer bits — less memory traffic per decode step and
+cheaper matrix multiplies. The naming convention is the thing to learn, because it tells
+you exactly what is being quantized, and that turns out to decide far more than the bit
+width does.
 
-- **W8A8** — 8-bit weights, 8-bit activations (e.g. FP8-dynamic)
-- **W4A16** — 4-bit weights, 16-bit activations (e.g. GPTQ, AWQ)
-- **KV cache quantization** — a separate axis; the cache, not the model
+![Quantization map](figures/11_quantization_map.png)
 
 | | Speedup | Accuracy |
 |---|---|---|
 | FP8 (W8A8) | **2.23x** | 58.8% (no change) |
 | INT4 (W4A16) | 1.38x | 55.0% (−3.7pp) |
 
-FP8 was, for my workload, close to free money: 2.23x with accuracy identical to BF16 to
-within measurement noise. On Ada-generation hardware and newer, FP8 is well-supported and
-mature enough to reach for by default.
-
-INT4 gave *less* speedup than FP8 despite being half the bit width. That surprised me
-until I thought about what W4A16 means: activations stay at 16-bit, so the arithmetic is
-still 16-bit arithmetic. You save memory bandwidth on weights, but you don't get faster
-math. INT4's real advantage is *fitting a bigger model on a smaller card* — which is a
-capacity win, not a speed win, and my model already fit comfortably.
+FP8 was close to free money here. INT4 gave *less* speedup despite half the bit width,
+because W4A16 keeps activations at 16-bit — you save memory bandwidth on weights but the
+arithmetic stays 16-bit. INT4's real advantage is fitting a bigger model on a smaller card:
+a capacity win, not a speed win.
 
 *When to reach for FP8:* Ada-generation hardware or newer, and you want speed without a
 quality conversation. This is close to a default.
@@ -220,17 +190,10 @@ useful thing I learned.**
 
 ### Category 3: Get more out of each memory sweep
 
-**Speculative decoding** is the cleverest idea in the field and worth understanding
-properly, because the mechanism explains all of its failure modes.
+**Speculative decoding** is the cleverest idea in the field, and the mechanism explains
+every one of its failure modes, so it is worth understanding properly.
 
-Decode is memory-bound: you drag the entire model out of memory to produce one token, and
-the arithmetic units loaf. But verifying *several* proposed tokens costs almost the same
-memory traffic as generating one — you're re-using the same weight sweep.
-
-So: have something cheap guess the next few tokens, then have the real model check all the
-guesses in a single pass. Accepted guesses are free. Rejected ones cost you nothing but
-the wasted guess. Critically, **the output is mathematically identical** to what the model
-would have produced alone — this is a pure latency optimization, not a quality tradeoff.
+![How speculative decoding works](figures/10_speculative_decoding_explained.png)
 
 The variants differ only in what does the guessing:
 
@@ -239,9 +202,6 @@ The variants differ only in what does the guessing:
 - **DFlash** — a newer trained speculator (Modal's), drafting more tokens per step
 - **Medusa** — extra prediction heads bolted onto the target
 - **MTP** — multi-token prediction trained into the model itself (DeepSeek)
-
-The single metric that matters is **acceptance length**: how many tokens you get per
-verification pass. Speedup is close to linear in it.
 
 | Method | Acceptance length | Speedup | Extra weights |
 |---|---|---|---|
@@ -369,30 +329,16 @@ components measured solo — and compared it to what actually happened.
 Same eight techniques, and the outcome ranges from 72% to 141% of prediction. Three
 mechanisms explain all of it, and once you see them you can predict the sign yourself.
 
-### They attack different bottlenecks → clean stacking (100%)
+![Three interaction mechanisms](figures/12_interaction_mechanisms.png)
 
-Prefix caching + FP8 came in at 3.37x against a predicted 3.35x. Dead on. Prefix caching
-removes redundant prefill; FP8 makes the remaining arithmetic cheaper. Different
-bottlenecks, no interference. **This is the case the datasheet arithmetic assumes — and
-it was the exception, not the rule.**
+The middle case is the one that changes how you work. Prefix caching *deletes* the prefill,
+so what remains is decode-dominated — exactly where speculation pays best. Amdahl's law
+running backwards. Which means **the order you evaluate techniques in changes your
+conclusions about them**: benchmark speculative decoding on an uncached workload and you
+will underrate it, possibly enough to reject it.
 
-### One creates headroom for the other → amplification (141%)
-
-Prefix caching + EAGLE-3 beat its prediction by a full 1.03x.
-
-This is Amdahl's law running backwards. In the baseline, a large chunk of every turn is
-prefill. Speculative decoding only speeds up decode, so most of its potential is diluted
-by prefill it cannot touch. Turn on prefix caching and that prefill largely *disappears* —
-now the workload is decode-dominated, which is exactly the regime where speculation pays
-best.
-
-The practical consequence is sharp: **the order in which you evaluate techniques changes
-your conclusions about them.** Benchmark speculative decoding on an uncached workload and
-you will underrate it, possibly enough to reject it.
-
-### One breaks the other's assumptions → destruction (72%)
-
-FP8 + EAGLE-3 lost a third of its promised speedup. The engine counters say exactly why:
+The right-hand case is the expensive one, and the engine counters name the mechanism
+precisely:
 
 | Config | Acceptance length |
 |---|---|
@@ -400,23 +346,14 @@ FP8 + EAGLE-3 lost a third of its promised speedup. The engine counters say exac
 | INT4 + EAGLE-3 | 2.87 |
 | **FP8 + EAGLE-3** | **2.53** |
 
-Speculative decoding works only insofar as the draft correctly guesses what the target
-would say. That EAGLE-3 draft head was trained against the **BF16** target. Quantize the
-target and its output distribution shifts; the draft's guesses stop matching; acceptance
-falls 11%; the speedup evaporates with it.
-
-**But INT4 — twice as aggressive on weights — did no damage at all.**
-
-Look back at section 2. FP8-dynamic is **W8A8**: it quantizes *activations*. INT4 w4a16 is
-**weight-only**, leaving activations at 16-bit. The draft head cares about the target's
-output distribution, and activation precision is what moves it.
+INT4 is twice as aggressive on weights and did no damage at all — because, as the
+quantization map above showed, W4A16 leaves activations alone and W8A8 does not.
 
 > **It isn't quantization that breaks speculative decoding. It's activation
 > quantization.** Weight-only quantization is safe.
 
-That's the opposite of the intuition that fewer bits is riskier, and it's directly
-actionable: if you're running a speculator and want quantization too, W4A16 is the safer
-companion — or use a draft calibrated against the quantized target.
+That is directly actionable: if you want a speculator *and* quantization, W4A16 is the
+safer companion, or use a draft calibrated against the quantized target.
 
 ---
 
