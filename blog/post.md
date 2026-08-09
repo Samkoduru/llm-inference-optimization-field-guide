@@ -1,6 +1,6 @@
 # A Field Guide to LLM Inference Optimization
 
-### There are about twenty techniques. They attack four different bottlenecks. Most of your workload only has one of them — and picking the wrong one costs you nothing but time.
+### There are about twenty techniques. They attack four different bottlenecks. Your workload probably only has one of them — and the ones that look most impressive on a datasheet are often the ones that do nothing for you.
 
 ---
 
@@ -17,10 +17,12 @@ literature presents them as one list.**
 This post is the map I wish I'd had. The structure is:
 
 1. Why LLM inference is slow — the one mental model everything else hangs off
-2. The four bottlenecks, and which techniques attack which
+2. The four bottlenecks, and which techniques attack which — plus a cheat sheet, if
+   that's all you came for
 3. What each technique actually does, when it works, and when it doesn't
 4. The part nobody warns you about: they interact, sometimes badly
-5. How to actually choose
+5. The metric that keeps you honest
+6. How to actually choose
 
 Everything is backed by measurements I ran on an agentic text-to-SQL workload — Qwen3-8B
 on a single Modal L40S, vLLM 0.26, 80 tasks held identical across all 27 configurations,
@@ -70,9 +72,9 @@ Here's what the four categories measured on my workload:
 
 ---
 
-## The cheat sheet
+## Interlude: the cheat sheet
 
-If you read nothing else, read this and the chart above it.
+If you only came for the answer, it's this and the chart above it. The rest of the post is why.
 
 ![Decision guide](figures/08_decision_guide.png)
 
@@ -223,6 +225,8 @@ I measured it:
 |---|---|---|---|---|---|
 | EAGLE-3 speedup | 1.91x | 1.62x | 1.66x | 1.67x | **1.72x** |
 
+![Speculative decoding](figures/04_speculative_decoding.png)
+
 It drops once and then holds. No collapse. Honest caveat: my concurrency is *agentic task*
 concurrency — between turns, each task pauses while SQL executes — so the engine's real
 batch is smaller than the nominal number. But that gap is a genuine property of agentic
@@ -237,8 +241,6 @@ answer in one run.
 *When it doesn't:* very high batch with no think-time gaps, freeform prose with little
 repetition, or no draft checkpoint available for your model. And be careful stacking it
 with activation quantization.
-
-![Speculative decoding](figures/04_speculative_decoding.png)
 
 ### Category 4: Don't let the GPU idle
 
@@ -326,7 +328,7 @@ components measured solo — and compared it to what actually happened.
 | INT4 + EAGLE-3 | 2.29x | 2.04x | 89% |
 | **FP8 + EAGLE-3** | 3.71x | **2.66x** | **72%** |
 
-Same eight techniques, and the outcome ranges from 72% to 141% of prediction. Three
+Four techniques, six pairings, and the outcome ranges from 72% to 141% of prediction. Three
 mechanisms explain all of it, and once you see them you can predict the sign yourself.
 
 ![Three interaction mechanisms](figures/12_interaction_mechanisms.png)
@@ -487,8 +489,8 @@ got faster.
 
 *Harness, all 27 configurations, and every raw measurement: [GitHub](#). Qwen3-8B, vLLM
 0.26, one Modal L40S, 80 Spider dev tasks, execution-match verification. Total GPU spend:
-$3.67. Every chart is generated from captured run data; the architecture diagram is the
-only schematic and is labelled as such.*
+$3.67. Every results chart is plotted from captured run data. The explainer diagrams are
+schematics, labelled as such, with their measured values injected from the same run data.*
 
 *Previously: [Reasoning Is a Setting, Not a Trait](#) — training a 1.5B model to reason
 with RLVR, then metering every token of thinking at inference.*

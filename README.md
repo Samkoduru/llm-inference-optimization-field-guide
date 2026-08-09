@@ -7,8 +7,9 @@ A map of the field, with every claim backed by measurements on an agentic text-t
 workload — and a deterministic verifier, so every speedup is paired with an accuracy
 number rather than a vibe.
 
-Every figure is generated from captured run data in `data/results/`; nothing is
-illustrative except the architecture schematic, which is labelled as such.
+Every results chart is plotted from captured run data in `data/results/`. The explainer
+diagrams are schematics, labelled as such, with their measured values injected from the
+same run data.
 
 **27 configurations measured. $3.67 of GPU. The stack delivered anywhere from 72% to
 141% of what its parts promised.**
