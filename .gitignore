@@ -6,3 +6,6 @@ __pycache__/
 # Spider archive + extracted DBs: 196MB, re-downloadable from HuggingFace
 data/raw/
 # Captured run data IS committed (data/results, data/metrics) -- it backs every figure.
+
+# Personal job-search material -- never publish to the public repo
+private/
